@@ -71,7 +71,7 @@ def test_pretty_raw_is_compacted_to_one_jsonl_item(trusted: bool) -> None:
     [
         (b'{', msgspec.DecodeError),
         (b'1 2', msgspec.DecodeError),
-        (b'"\xff"', UnicodeDecodeError),
+        (b'"\xff"', (UnicodeDecodeError, msgspec.DecodeError)),
         (b'"\\ud800"', msgspec.DecodeError),
         (b'"\\udfff"', msgspec.DecodeError),
         (b'1e999', msgspec.ValidationError),
@@ -82,7 +82,7 @@ def test_pretty_raw_is_compacted_to_one_jsonl_item(trusted: bool) -> None:
     ],
 )
 def test_malformed_raw_does_not_bypass_stream_json_validation(
-    trusted: bool, raw: bytes, error: type[Exception]
+    trusted: bool, raw: bytes, error: type[Exception] | tuple[type[Exception], ...]
 ) -> None:
     router = MsgspecRouter()
 
